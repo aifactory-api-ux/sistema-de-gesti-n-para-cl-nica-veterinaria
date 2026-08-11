@@ -1,0 +1,77 @@
+export const tokens = {
+  colors: {
+    primary: "#4CAF50",
+    primary_light: "#81C784",
+    primary_dark: "#388E3C",
+    secondary: "#2196F3",
+    secondary_light: "#64B5F6",
+    secondary_dark: "#1976D2",
+    accent: "#FFC107",
+    success: "#4CAF50",
+    warning: "#FF9800",
+    error: "#F44336",
+    text_dark: "#212121",
+    text_light: "#757575",
+    background_light: "#F5F5F5",
+    background_white: "#FFFFFF",
+    border: "#E0E0E0",
+  },
+  typography: {
+    font_family_primary: "Roboto, sans-serif",
+    font_family_secondary: "Open Sans, sans-serif",
+    heading_1: {
+      font_size: "32px",
+      font_weight: "700",
+      line_height: "1.2",
+    },
+    heading_2: {
+      font_size: "24px",
+      font_weight: "600",
+      line_height: "1.3",
+    },
+    heading_3: {
+      font_size: "20px",
+      font_weight: "500",
+      line_height: "1.4",
+    },
+    body_large: {
+      font_size: "16px",
+      font_weight: "400",
+      line_height: "1.5",
+    },
+    body_regular: {
+      font_size: "14px",
+      font_weight: "400",
+      line_height: "1.6",
+    },
+    caption: {
+      font_size: "12px",
+      font_weight: "400",
+      line_height: "1.4",
+    },
+  },
+  spacing: {
+    xxs: "4px",
+    xs: "8px",
+    sm: "12px",
+    md: "16px",
+    lg: "24px",
+    xl: "32px",
+    xxl: "48px",
+  },
+  radii: {
+    none: "0px",
+    sm: "4px",
+    md: "8px",
+    lg: "12px",
+    full: "9999px",
+  },
+  shadows: {
+    none: "none",
+    sm: "0px 1px 3px rgba(0, 0, 0, 0.1)",
+    md: "0px 4px 6px rgba(0, 0, 0, 0.1)",
+    lg: "0px 10px 15px rgba(0, 0, 0, 0.1)",
+  },
+  icon_image_style: "Iconograf\u00eda lineal o rellena, simple y clara, que represente acciones o categor\u00edas de forma intuitiva. Im\u00e1genes de mascotas y personal veterinario en un tono amigable y profesional.",
+  motion_interaction: "Transiciones suaves para la navegaci\u00f3n y cambios de estado. Feedback visual claro en botones y campos de formulario al interactuar (hover, focus, active). Animaciones sutiles para notificaciones o cargas."
+};

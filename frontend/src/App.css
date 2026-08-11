@@ -1,0 +1,54 @@
+/* Base styles and CSS variables from tokens */
+:root {
+  --color-primary: #4CAF50;
+  --color-primary-light: #81C784;
+  --color-primary-dark: #388E3C;
+  --color-secondary: #2196F3;
+  --color-secondary-light: #64B5F6;
+  --color-secondary-dark: #1976D2;
+  --color-accent: #FFC107;
+  --color-success: #4CAF50;
+  --color-warning: #FF9800;
+  --color-error: #F44336;
+  --color-text-dark: #212121;
+  --color-text-light: #757575;
+  --color-background-light: #F5F5F5;
+  --color-background-white: #FFFFFF;
+  --color-border: #E0E0E0;
+
+  --font-primary: 'Roboto', sans-serif;
+  --font-secondary: 'Open Sans', sans-serif;
+
+  --spacing-xxs: 4px;
+  --spacing-xs: 8px;
+  --spacing-sm: 12px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+  --spacing-xxl: 48px;
+
+  --radii-sm: 4px;
+  --radii-md: 8px;
+  --radii-lg: 12px;
+  --radii-full: 9999px;
+
+  --shadow-sm: 0px 1px 3px rgba(0,0,0,0.1);
+  --shadow-md: 0px 4px 6px rgba(0,0,0,0.1);
+  --shadow-lg: 0px 10px 15px rgba(0,0,0,0.1);
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-primary);
+  background-color: var(--color-background-light);
+  color: var(--color-text-dark);
+  line-height: 1.5;
+}
+
+button {
+  font-family: var(--font-primary);
+}
+
+button:hover {
+  background-color: var(--color-primary);
+}

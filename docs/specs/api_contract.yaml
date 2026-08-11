@@ -1,0 +1,672 @@
+```yaml
+openapi: 3.1.0
+info:
+  title: Sistema de Gestión para Clínica Veterinaria
+  version: 1.0.0
+  description: API RESTful para la gestión de una clínica veterinaria
+
+servers:
+  - url: /api/v1
+    description: API v1
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    UserRole:
+      type: string
+      enum:
+        - admin
+        - veterinarian
+        - receptionist
+
+    AppointmentStatus:
+      type: string
+      enum:
+        - scheduled
+        - completed
+        - cancelled
+        - no_show
+
+    NotificationType:
+      type: string
+      enum:
+        - appointment_reminder
+        - vaccination_due
+        - general
+
+    NotificationStatus:
+      type: string
+      enum:
+        - pending
+        - sent
+        - failed
+
+    RecordType:
+      type: string
+      enum:
+        - consultation
+        - vaccination
+        - surgery
+        - laboratory
+        - checkup
+        - other
+
+    UserBase:
+      type: object
+      required:
+        - username
+        - email
+        - role
+        - full_name
+      properties:
+        username:
+          type: string
+          minLength: 3
+          maxLength: 50
+        email:
+          type: string
+          format: email
+        role:
+          $ref: '#/components/schemas/UserRole'
+        full_name:
+          type: string
+          minLength: 1
+          maxLength: 100
+
+    UserCreate:
+      allOf:
+        - $ref: '#/components/schemas/UserBase'
+        - type: object
+          required:
+            - password
+          properties:
+            password:
+              type: string
+              minLength: 8
+              maxLength: 100
+
+    UserResponse:
+      allOf:
+        - $ref: '#/components/schemas/UserBase'
+        - type: object
+          properties:
+            user_id:
+              type: string
+            created_at:
+              type: string
+              format: date-time
+            updated_at:
+              type: string
+              format: date-time
+
+    OwnerBase:
+      type: object
+      required:
+        - name
+        - email
+        - phone
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        email:
+          type: string
+          format: email
+        phone:
+          type: string
+          minLength: 7
+          maxLength: 20
+        address:
+          type: string
+          maxLength: 255
+          nullable: true
+        notes:
+          type: string
+          maxLength: 500
+          nullable: true
+
+    OwnerCreate:
+      allOf:
+        - $ref: '#/components/schemas/OwnerBase'
+
+    OwnerUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        email:
+          type: string
+          format: email
+        phone:
+          type: string
+          minLength: 7
+          maxLength: 20
+        address:
+          type: string
+          maxLength: 255
+          nullable: true
+        notes:
+          type: string
+          maxLength: 500
+          nullable: true
+
+    OwnerResponse:
+      allOf:
+        - $ref: '#/components/schemas/OwnerBase'
+        - type: object
+          properties:
+            owner_id:
+              type: string
+            created_at:
+              type: string
+              format: date-time
+            updated_at:
+              type: string
+              format: date-time
+
+    PetBase:
+      type: object
+      required:
+        - name
+        - species
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        species:
+          type: string
+          minLength: 1
+          maxLength: 50
+        breed:
+          type: string
+          maxLength: 50
+          nullable: true
+        date_of_birth:
+          type: string
+          format: date
+          nullable: true
+        gender:
+          type: string
+          enum:
+            - male
+            - female
+            - unknown
+          default: unknown
+        color:
+          type: string
+          maxLength: 50
+          nullable: true
+        microchip_number:
+          type: string
+          maxLength: 50
+          nullable: true
+        weight:
+          type: number
+          format: float
+          exclusiveMinimum: 0
+          nullable: true
+        notes:
+          type: string
+          maxLength: 500
+          nullable: true
+
+    PetCreate:
+      allOf:
+        - $ref: '#/components/schemas/PetBase'
+        - type: object
+          required:
+            - owner_id
+          properties:
+            owner_id:
+              type: string
+
+    PetUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        species:
+          type: string
+          minLength: 1
+          maxLength: 50
+        breed:
+          type: string
+          maxLength: 50
+          nullable: true
+        date_of_birth:
+          type: string
+          format: date
+          nullable: true
+        gender:
+          type: string
+          enum:
+            - male
+            - female
+            - unknown
+        color:
+          type: string
+          maxLength: 50
+          nullable: true
+        microchip_number:
+          type: string
+          maxLength: 50
+          nullable: true
+        weight:
+          type: number
+          format: float
+          exclusiveMinimum: 0
+          nullable: true
+        notes:
+          type: string
+          maxLength: 500
+          nullable: true
+
+    PetResponse:
+      allOf:
+        - $ref: '#/components/schemas/PetBase'
+        - type: object
+          properties:
+            pet_id:
+              type: string
+            owner_id:
+              type: string
+            registration_date:
+              type: string
+              format: date
+            created_at:
+              type: string
+              format: date-time
+            updated_at:
+              type: string
+              format: date-time
+
+    PetWithOwner:
+      allOf:
+        - $ref: '#/components/schemas/PetResponse'
+        - type: object
+          properties:
+            owner:
+              $ref: '#/components/schemas/OwnerResponse'
+
+    MedicalRecordBase:
+      type: object
+      required:
+        - record_type
+        - description
+      properties:
+        record_type:
+          $ref: '#/components/schemas/RecordType'
+        description:
+          type: string
+          minLength: 1
+          maxLength: 1000
+        notes:
+          type: string
+          maxLength: 1000
+          nullable: true
+
+    MedicalRecordCreate:
+      allOf:
+        - $ref: '#/components/schemas/MedicalRecordBase'
+        - type: object
+          required:
+            - pet_id
+            - veterinarian_id
+          properties:
+            pet_id:
+              type: string
+            veterinarian_id:
+              type: string
+
+    MedicalRecordUpdate:
+      type: object
+      properties:
+        record_type:
+          $ref: '#/components/schemas/RecordType'
+        description:
+          type: string
+          minLength: 1
+          maxLength: 1000
+        notes:
+          type: string
+          maxLength: 1000
+          nullable: true
+
+    MedicalRecordResponse:
+      allOf:
+        - $ref: '#/components/schemas/MedicalRecordBase'
+        - type: object
+          properties:
+            record_id:
+              type: string
+            pet_id:
+              type: string
+            veterinarian_id:
+              type: string
+            record_date:
+              type: string
+              format: date-time
+            created_at:
+              type: string
+              format: date-time
+            updated_at:
+              type: string
+              format: date-time
+
+    AppointmentBase:
+      type: object
+      required:
+        - appointment_datetime
+        - reason
+      properties:
+        appointment_datetime:
+          type: string
+          format: date-time
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 255
+        notes:
+          type: string
+          maxLength: 500
+          nullable: true
+
+    AppointmentCreate:
+      allOf:
+        - $ref: '#/components/schemas/AppointmentBase'
+        - type: object
+          required:
+            - pet_id
+            - owner_id
+          properties:
+            pet_id:
+              type: string
+            owner_id:
+              type: string
+
+    AppointmentUpdate:
+      type: object
+      properties:
+        appointment_datetime:
+          type: string
+          format: date-time
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 255
+        status:
+          $ref: '#/components/schemas/AppointmentStatus'
+        notes:
+          type: string
+          maxLength: 500
+          nullable: true
+
+    AppointmentResponse:
+      allOf:
+        - $ref: '#/components/schemas/AppointmentBase'
+        - type: object
+          properties:
+            appointment_id:
+              type: string
+            pet_id:
+              type: string
+            owner_id:
+              type: string
+            status:
+              $ref: '#/components/schemas/AppointmentStatus'
+            created_by_user_id:
+              type: string
+            created_at:
+              type: string
+              format: date-time
+            updated_at:
+              type: string
+              format: date-time
+
+    AppointmentWithDetails:
+      allOf:
+        - $ref: '#/components/schemas/AppointmentResponse'
+        - type: object
+          properties:
+            pet:
+              $ref: '#/components/schemas/PetResponse'
+            owner:
+              $ref: '#/components/schemas/OwnerResponse'
+
+    NotificationBase:
+      type: object
+      required:
+        - notification_type
+        - message
+        - scheduled_datetime
+      properties:
+        notification_type:
+          $ref: '#/components/schemas/NotificationType'
+        message:
+          type: string
+          minLength: 1
+          maxLength: 500
+        scheduled_datetime:
+          type: string
+          format: date-time
+
+    NotificationCreate:
+      allOf:
+        - $ref: '#/components/schemas/NotificationBase'
+        - type: object
+          required:
+            - pet_id
+            - owner_id
+          properties:
+            pet_id:
+              type: string
+            owner_id:
+              type: string
+
+    NotificationResponse:
+      allOf:
+        - $ref: '#/components/schemas/NotificationBase'
+        - type: object
+          properties:
+            notification_id:
+              type: string
+            pet_id:
+              type: string
+            owner_id:
+              type: string
+            sent_datetime:
+              type: string
+              format: date-time
+              nullable: true
+            status:
+              $ref: '#/components/schemas/NotificationStatus'
+            created_at:
+              type: string
+              format: date-time
+
+    LoginRequest:
+      type: object
+      required:
+        - username
+        - password
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+
+    TokenResponse:
+      type: object
+      properties:
+        access_token:
+          type: string
+        token_type:
+          type: string
+          default: bearer
+        expires_in:
+          type: integer
+        user:
+          $ref: '#/components/schemas/UserResponse'
+
+    PaginatedResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items: {}
+        total:
+          type: integer
+        page:
+          type: integer
+        page_size:
+          type: integer
+        total_pages:
+          type: integer
+
+    DashboardStats:
+      type: object
+      properties:
+        total_pets:
+          type: integer
+        total_appointments_today:
+          type: integer
+        total_appointments_week:
+          type: integer
+        total_appointments_pending:
+          type: integer
+        upcoming_appointments:
+          type: array
+          items:
+            $ref: '#/components/schemas/AppointmentWithDetails'
+
+    Error:
+      type: object
+      properties:
+        detail:
+          type: string
+
+  parameters:
+    page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    page_size:
+      name: page_size
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    user_id:
+      name: user_id
+      in: path
+      required: true
+      schema:
+        type: string
+    owner_id:
+      name: owner_id
+      in: path
+      required: true
+      schema:
+        type: string
+    pet_id:
+      name: pet_id
+      in: path
+      required: true
+      schema:
+        type: string
+    record_id:
+      name: record_id
+      in: path
+      required: true
+      schema:
+        type: string
+    appointment_id:
+      name: appointment_id
+      in: path
+      required: true
+      schema:
+        type: string
+    notification_id:
+      name: notification_id
+      in: path
+      required: true
+      schema:
+        type: string
+
+paths:
+  /auth/login:
+    post:
+      operationId: login
+      tags:
+        - Auth
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Successful login
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenResponse'
+        '401':
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /users:
+    get:
+      operationId: list_users
+      tags:
+        - Users
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/page_size'
+      responses:
+        '200':
+          description: List of users
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      operationId: create_user
+      tags:
+        - Users
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserCreate
